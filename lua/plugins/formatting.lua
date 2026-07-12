@@ -90,20 +90,38 @@ return {
         bash = { "shellcheck" },
       }
 
+      -- Only run linters whose executables are actually installed
+      local function lint_available()
+        local names = lint.linters_by_ft[vim.bo.filetype] or {}
+        local runnable = {}
+        for _, name in ipairs(names) do
+          local linter = lint.linters[name]
+          if type(linter) == "function" then
+            linter = linter()
+          end
+          local cmd = linter and linter.cmd
+          if type(cmd) == "function" then
+            cmd = cmd()
+          end
+          if cmd and vim.fn.executable(cmd) == 1 then
+            table.insert(runnable, name)
+          end
+        end
+        if #runnable > 0 then
+          lint.try_lint(runnable)
+        end
+      end
+
       -- Create autocommand for linting
       local lint_augroup = vim.api.nvim_create_augroup("lint", { clear = true })
 
       vim.api.nvim_create_autocmd({ "BufEnter", "BufWritePost", "InsertLeave" }, {
         group = lint_augroup,
-        callback = function()
-          lint.try_lint()
-        end,
+        callback = lint_available,
       })
 
       -- Manual lint command
-      vim.keymap.set("n", "<leader>cl", function()
-        lint.try_lint()
-      end, { desc = "Trigger linting for current file" })
+      vim.keymap.set("n", "<leader>cl", lint_available, { desc = "Trigger linting for current file" })
     end,
   },
 }

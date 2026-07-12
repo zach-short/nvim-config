@@ -22,7 +22,9 @@ return {
         direction = "vertical",
         close_on_exit = true,
         shell = vim.o.shell,
-        auto_scroll = true,
+        -- false: don't yank the view to the bottom on every output chunk,
+        -- otherwise scrolling up while a TUI (e.g. Claude Code) is rendering is impossible
+        auto_scroll = false,
         float_opts = {
             border = "curved",
             winblend = 0,

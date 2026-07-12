@@ -29,7 +29,7 @@ require("lazy").setup({
         version = false,
     },
     install = { colorscheme = { "rose-pine" } },
-    checker = { enabled = true },
+    checker = { enabled = true, notify = false },
     performance = {
         cache = {
             enabled = true,

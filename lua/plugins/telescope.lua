@@ -111,18 +111,6 @@ return {
 					},
 				},
 			})
-
-			local builtin = require("telescope.builtin")
-			vim.keymap.set("n", "<leader>ff", function()
-				builtin.find_files({ cwd = vim.fn.getcwd() })
-			end, { desc = "Find files in current directory" })
-
-			vim.keymap.set("n", "<leader>fg", function()
-				builtin.live_grep({ cwd = vim.fn.getcwd() })
-			end, { desc = "Live grep in current directory" })
-
-			vim.keymap.set("n", "<leader>fb", builtin.buffers, { desc = "Find buffers" })
-			vim.keymap.set("n", "<leader>fh", builtin.help_tags, { desc = "Find help tags" })
 		end,
 	},
 }

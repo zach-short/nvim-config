@@ -139,7 +139,7 @@ return {
                 if buf_name:match("undotree") then
                     vim.cmd("normal! k")
                 else
-                    vim.cmd("normal! K")
+                    vim.lsp.buf.hover()
                 end
             end,
             desc = "Previous undo state (in undotree) / Show hover (elsewhere)",

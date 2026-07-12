@@ -10,20 +10,6 @@ return {
         config = function()
             local capabilities = require("cmp_nvim_lsp").default_capabilities()
 
-            require("mason").setup({
-                ui = {
-                    icons = {
-                        package_installed = "✓",
-                        package_pending = "➜",
-                        package_uninstalled = "✗",
-                    },
-                },
-            })
-
-            require("mason-lspconfig").setup({
-                ensure_installed = { "lua_ls", "ts_ls", "clangd" },
-            })
-
             vim.diagnostic.config({
                 virtual_text = true,
                 signs = true,
@@ -35,24 +21,29 @@ return {
                 },
             })
 
-            local on_attach = function(client, bufnr)
-                local opts = { noremap = true, silent = true, buffer = bufnr }
+            vim.api.nvim_create_autocmd("LspAttach", {
+                group = vim.api.nvim_create_augroup("lsp-keymaps", { clear = true }),
+                callback = function(ev)
+                    local opts = { noremap = true, silent = true, buffer = ev.buf }
 
-                vim.keymap.set("n", "gd", vim.lsp.buf.definition, opts)
-                vim.keymap.set("n", "gD", vim.lsp.buf.declaration, opts)
-                vim.keymap.set("n", "gi", vim.lsp.buf.implementation, opts)
-                vim.keymap.set("n", "go", vim.lsp.buf.type_definition, opts)
-                vim.keymap.set("n", "gr", vim.lsp.buf.references, opts)
-                vim.keymap.set("n", "gs", vim.lsp.buf.signature_help, opts)
-                vim.keymap.set("n", "<leader>lr", vim.lsp.buf.rename, opts)
-                vim.keymap.set({ "n", "v" }, "<leader>la", vim.lsp.buf.code_action, opts)
-            end
+                    vim.keymap.set("n", "gD", vim.lsp.buf.declaration, opts)
+                    vim.keymap.set("n", "gi", vim.lsp.buf.implementation, opts)
+                    vim.keymap.set("n", "go", vim.lsp.buf.type_definition, opts)
+                    vim.keymap.set("n", "gr", vim.lsp.buf.references, opts)
+                    vim.keymap.set("n", "gs", vim.lsp.buf.signature_help, opts)
+                    vim.keymap.set("n", "K", vim.lsp.buf.hover, opts)
+                    vim.keymap.set("n", "<leader>lr", vim.lsp.buf.rename, opts)
+                    vim.keymap.set({ "n", "v" }, "<leader>la", vim.lsp.buf.code_action, opts)
+                end,
+            })
 
-            local lspconfig = require("lspconfig")
-
-            lspconfig.lua_ls.setup({
-                on_attach = on_attach,
+            -- servers are started by mason-lspconfig's automatic_enable;
+            -- these only extend their configs (:h vim.lsp.config)
+            vim.lsp.config("*", {
                 capabilities = capabilities,
+            })
+
+            vim.lsp.config("lua_ls", {
                 settings = {
                     Lua = {
                         diagnostics = {
@@ -68,16 +59,6 @@ return {
                     },
                 },
             })
-
-            lspconfig.ts_ls.setup({
-                on_attach = on_attach,
-                capabilities = capabilities,
-            })
-
-            lspconfig.clangd.setup({
-                on_attach = on_attach,
-                capabilities = capabilities,
-            })
         end,
     },
 
@@ -87,12 +68,28 @@ return {
         keys = { { "<leader>cm", "<cmd>Mason<cr>", desc = "Mason" } },
         build = ":MasonUpdate",
         opts = {
+            ui = {
+                icons = {
+                    package_installed = "✓",
+                    package_pending = "➜",
+                    package_uninstalled = "✗",
+                },
+            },
+        },
+    },
+
+    -- mason.nvim itself has no ensure_installed; this plugin provides it
+    {
+        "WhoIsSethDaniel/mason-tool-installer.nvim",
+        dependencies = "williamboman/mason.nvim",
+        event = "VeryLazy",
+        opts = {
             ensure_installed = {
                 -- Language servers
                 "lua-language-server",
                 "typescript-language-server",
                 "clangd",
-                
+
                 -- Formatters
                 "prettier",
                 "black",
@@ -100,7 +97,7 @@ return {
                 "stylua",
                 "clang-format",
                 "shfmt",
-                
+
                 -- Linters
                 "eslint_d",
                 "flake8",
@@ -119,6 +116,8 @@ return {
         dependencies = "mason.nvim",
         opts = {
             ensure_installed = { "lua_ls", "ts_ls", "clangd" },
+            -- stylua is a formatter (run by conform); its LSP mode crashes on startup
+            automatic_enable = { exclude = { "stylua" } },
         },
     },
 }

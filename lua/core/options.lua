@@ -12,6 +12,32 @@ vim.opt.softtabstop = 4
 vim.opt.expandtab = true
 vim.opt.smartindent = true
 vim.opt.signcolumn = "yes:1"
+vim.opt.scrollback = 100000
+
+-- keep undo history across nvim restarts (undotree can browse old sessions)
+vim.opt.undofile = true
+
+vim.opt.splitright = true
+vim.opt.splitbelow = true
+vim.opt.cursorline = true
+vim.opt.breakindent = true
+
+-- live preview of :s/../../ in a split
+vim.opt.inccommand = "split"
+
+-- ask to save instead of erroring on :q with unsaved changes
+vim.opt.confirm = true
+
+-- faster CursorHold / gitsigns / diagnostics updates (default 4000ms)
+vim.opt.updatetime = 250
+
+vim.api.nvim_create_autocmd("TextYankPost", {
+	group = vim.api.nvim_create_augroup("highlight-yank", { clear = true }),
+	callback = function()
+		vim.highlight.on_yank({ timeout = 150 })
+	end,
+	desc = "Briefly highlight yanked text",
+})
 
 vim.opt.foldenable = false
 

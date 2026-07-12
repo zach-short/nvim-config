@@ -4,7 +4,125 @@ return {
     event = "InsertEnter",
     dependencies = { "hrsh7th/nvim-cmp" },
     config = function()
-      require("nvim-autopairs").setup()
+      local npairs = require("nvim-autopairs")
+      local Rule = require("nvim-autopairs.rule")
+      local cond = require("nvim-autopairs.conds")
+
+      npairs.setup({
+        check_ts = true,
+        ts_config = {
+          lua = { "string", "source" },
+          javascript = { "string", "template_string" },
+          typescript = { "string", "template_string" },
+          tsx = { "string", "template_string" },
+          jsx = { "string", "template_string" },
+        },
+        disable_filetype = { "TelescopePrompt", "spectre_panel" },
+        fast_wrap = {
+          map = '<M-e>',
+          chars = { '{', '[', '(', '"', "'" },
+          pattern = string.gsub([[ [%'%"%)%>%]%)%}%,] ]], '%s+', ''),
+          offset = 0,
+          end_key = '$',
+          keys = 'qwertyuiopzxcvbnmasdfghjkl',
+          check_comma = true,
+          highlight = 'PmenuSel',
+          highlight_grey = 'LineNr'
+        },
+      })
+
+      -- Custom rules for JSX/TSX tag completion
+      npairs.add_rules({
+        -- Rule for JSX/TSX opening tags
+        Rule("<", ">")
+          :with_pair(function(opts)
+            local line = opts.line
+            local col = opts.col
+            local char_before = line:sub(col - 1, col - 1)
+            local char_after = line:sub(col, col)
+
+            -- Don't pair if we're in a comparison
+            if char_before:match("%w") and char_after:match("%w") then
+              return false
+            end
+
+            return true
+          end)
+          :with_move(function(opts)
+            return opts.char == ">"
+          end)
+          :use_key(">")
+          :with_cr(cond.none())
+          :with_del(cond.none()),
+
+        -- Rule for self-closing JSX tags
+        Rule("<", " />", {"javascriptreact", "typescriptreact", "jsx", "tsx"})
+          :with_pair(function(opts)
+            local line = opts.line
+            local col = opts.col
+            local next_chars = line:sub(col, col + 1)
+
+            -- Check if we're starting a tag
+            if next_chars:match("^%u") or next_chars:match("^%l") then
+              return true
+            end
+            return false
+          end)
+          :with_move(function(opts)
+            return opts.char == "/"
+          end)
+          :use_key("/"),
+
+        -- Rule for closing JSX tags with component names
+        Rule(">", "", {"javascriptreact", "typescriptreact", "jsx", "tsx"})
+          :with_pair(function(opts)
+            local line = opts.line
+            local col = opts.col
+            local before_cursor = line:sub(1, col - 1)
+
+            -- Don't auto-close if this is a self-closing tag (ends with " /")
+            if before_cursor:match("%s/$") then
+              return false
+            end
+
+            -- Match opening tag pattern: <ComponentName or <div etc.
+            local tag_match = before_cursor:match("<([%w%-%.]+)[^>]*$")
+            if tag_match and not before_cursor:match("/<[^>]*$") then
+              -- Don't auto-close self-closing HTML tags
+              local self_closing = {"area", "base", "br", "col", "embed", "hr", "img",
+                                  "input", "link", "meta", "param", "source", "track", "wbr"}
+              for _, tag in ipairs(self_closing) do
+                if tag_match:lower() == tag then
+                  return false
+                end
+              end
+              return true
+            end
+            return false
+          end)
+          :with_pair(function(opts)
+            local line = opts.line
+            local col = opts.col
+            local before_cursor = line:sub(1, col - 1)
+            local tag_match = before_cursor:match("<([%w%-%.]+)[^>]*$")
+
+            if tag_match then
+              return "</" .. tag_match .. ">"
+            end
+            return ""
+          end)
+          :replace_endpair(function(opts)
+            local line = opts.line
+            local col = opts.col
+            local before_cursor = line:sub(1, col - 1)
+            local tag_match = before_cursor:match("<([%w%-%.]+)[^>]*$")
+
+            if tag_match then
+              return "</" .. tag_match .. ">"
+            end
+            return ""
+          end)
+      })
 
       local cmp_autopairs = require("nvim-autopairs.completion.cmp")
       local cmp_ok, cmp = pcall(require, "cmp")
@@ -59,54 +177,6 @@ return {
   },
 
   {
-    "akinsho/toggleterm.nvim",
-    version = "*",
-    keys = {
-      { "<C-\\>", desc = "Toggle terminal" },
-      { "<leader>tf", desc = "Toggle floating terminal" },
-    },
-    config = function()
-      require("toggleterm").setup({
-        size = 20,
-        open_mapping = [[<c-\>]],
-        hide_numbers = true,
-        shade_terminals = true,
-        start_in_insert = true,
-        direction = "float",
-        close_on_exit = true,
-        shell = vim.o.shell,
-        float_opts = {
-          border = "curved",
-          winblend = 0,
-        },
-      })
-
-      function _G.set_terminal_keymaps()
-        local opts = { noremap = true }
-        vim.api.nvim_buf_set_keymap(0, "t", "<esc>", [[<C-\><C-n>]], opts)
-        vim.api.nvim_buf_set_keymap(0, "t", "<C-h>", [[<C-\><C-n><C-W>h]], opts)
-        vim.api.nvim_buf_set_keymap(0, "t", "<C-j>", [[<C-\><C-n><C-W>j]], opts)
-        vim.api.nvim_buf_set_keymap(0, "t", "<C-k>", [[<C-\><C-n><C-W>k]], opts)
-        vim.api.nvim_buf_set_keymap(0, "t", "<C-l>", [[<C-\><C-n><C-W>l]], opts)
-      end
-
-      vim.cmd("autocmd! TermOpen term://* lua set_terminal_keymaps()")
-    end,
-  },
-
-  {
-    "mbbill/undotree",
-    keys = {
-      { "<leader>ut", "<cmd>UndotreeToggle<cr>", desc = "Toggle undotree" },
-    },
-    config = function()
-      vim.g.undotree_ShortIndicators = 1
-      vim.g.undotree_WindowLayout = 2
-      vim.g.undotree_SetFocusWhenToggle = 1
-    end,
-  },
-
-  {
     "chentoast/marks.nvim",
     event = "VeryLazy",
     opts = {
@@ -116,6 +186,51 @@ return {
       force_write_shada = false,
       refresh_interval = 250,
       sign_priority = { lower = 10, upper = 15, builtin = 8, bookmark = 20 },
+    },
+  },
+
+  {
+    "maxmellon/vim-jsx-pretty",
+    ft = { "javascriptreact", "typescriptreact" },
+  },
+
+  {
+    "roobert/tailwindcss-colorizer-cmp.nvim",
+    ft = { "javascriptreact", "typescriptreact", "html", "css" },
+    config = true,
+  },
+
+  {
+    "3rd/image.nvim",
+    ft = { "markdown", "vimwiki", "norg" }, -- Load on these filetypes and when opening image files
+    cmd = { "ImageToggle" },
+    event = "BufReadPost *.png,*.jpg,*.jpeg,*.gif,*.webp", -- Load when opening image files
+    opts = {
+      backend = "ascii", -- fallback that works without external dependencies
+      integrations = {
+        markdown = {
+          enabled = true,
+          clear_in_insert_mode = false,
+          download_remote_images = true,
+          only_render_image_at_cursor = false,
+          filetypes = { "markdown", "vimwiki" },
+        },
+        neorg = {
+          enabled = true,
+          clear_in_insert_mode = false,
+          download_remote_images = true,
+          only_render_image_at_cursor = false,
+          filetypes = { "norg" },
+        },
+      },
+      max_width = 100,
+      max_height = 12,
+      max_width_window_percentage = nil,
+      max_height_window_percentage = 50,
+      window_overlap_clear_enabled = true,
+      window_overlap_clear_ft_ignore = { "cmp_menu", "cmp_docs", "" },
+      -- Enable image rendering for standalone image files
+      hijack_file_patterns = { "*.png", "*.jpg", "*.jpeg", "*.gif", "*.webp", "*.avif" },
     },
   },
 }

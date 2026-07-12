@@ -100,27 +100,10 @@ vim.keymap.set("n", "<C-u>", "<C-u>zz", { noremap = true })
 vim.keymap.set("n", "gg", "ggzz", { noremap = true })
 vim.keymap.set("n", "G", "Gzz", { noremap = true })
 
-vim.keymap.set("n", "K", vim.lsp.buf.hover, { noremap = true, silent = true, desc = "show documentation" })
-
 vim.keymap.set("n", "<leader>jb", "<C-o>zz", { noremap = true, silent = true, desc = "jump back in jumplist" })
 vim.keymap.set("n", "<leader>jf", function()
-    local clients = vim.lsp.get_clients({ bufnr = 0 })
-
-    if #clients > 0 then
-        print("LSP active, jumping to definition...")
-        vim.lsp.buf.definition()
-    else
-        print("No LSP active. Filetype:", vim.bo.filetype)
-        print("File:", vim.fn.expand("%:t"))
-
-        local ok = pcall(vim.cmd, "normal! gd")
-        if ok then
-            vim.cmd("normal! zz")
-        else
-            print("No definition found")
-        end
-    end
-end, { noremap = true, silent = false, desc = "jump to definition" })
+    vim.lsp.buf.definition()
+end, { noremap = true, silent = true, desc = "jump to definition" })
 
 vim.keymap.set("n", "[d", vim.diagnostic.goto_prev, { desc = "Go to previous diagnostic message" })
 vim.keymap.set("n", "]d", vim.diagnostic.goto_next, { desc = "Go to next diagnostic message" })
