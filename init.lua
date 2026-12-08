@@ -47,3 +47,10 @@ require("lazy").setup({
         },
     },
 })
+
+require("toggleterm").setup {
+    auto_scroll = true,
+    float_opts = {
+        border = "curved",
+    }
+}

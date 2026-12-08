@@ -116,8 +116,10 @@ return {
         dependencies = "mason.nvim",
         opts = {
             ensure_installed = { "lua_ls", "ts_ls", "clangd" },
-            -- stylua is a formatter (run by conform); its LSP mode crashes on startup
-            automatic_enable = { exclude = { "stylua" } },
+            -- stylua is a formatter (run by conform); its LSP mode crashes on startup.
+            -- eslint LSP throws "Converting circular structure to JSON" on flat config
+            -- with eslint-plugin-react; we lint via eslint_d (nvim-lint) instead.
+            automatic_enable = { exclude = { "stylua", "eslint" } },
         },
     },
 }

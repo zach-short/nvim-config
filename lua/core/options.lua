@@ -47,3 +47,14 @@ vim.filetype.add({
 		tsx = "typescriptreact",
 	},
 })
+
+-- .env files are detected as `sh`, so shellcheck flags every key with SC2034
+-- "appears unused". Disable all diagnostics in env buffers (any source).
+vim.api.nvim_create_autocmd({ "BufReadPost", "BufNewFile" }, {
+	group = vim.api.nvim_create_augroup("no-env-diagnostics", { clear = true }),
+	pattern = { ".env", ".env.*", "*.env", "*.env.*" },
+	callback = function(ev)
+		vim.diagnostic.enable(false, { bufnr = ev.buf })
+	end,
+	desc = "Silence diagnostics in .env files",
+})

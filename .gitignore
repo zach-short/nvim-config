@@ -3,3 +3,4 @@ plugged/
 plugin/
 test.ts
 test.tsx
+.DS_Store

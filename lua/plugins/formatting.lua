@@ -92,6 +92,12 @@ return {
 
       -- Only run linters whose executables are actually installed
       local function lint_available()
+        -- Skip .env files: they're often detected as `sh`, so shellcheck flags
+        -- every key with SC2034 "appears unused. Verify use (or export if used)".
+        if vim.fn.expand("%:t"):match("%.env") then
+          return
+        end
+
         local names = lint.linters_by_ft[vim.bo.filetype] or {}
         local runnable = {}
         for _, name in ipairs(names) do

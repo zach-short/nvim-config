@@ -50,8 +50,8 @@ return {
         local function set_terminal_keymaps()
             local keymap_opts = { noremap = true, silent = true, buffer = 0 }
 
-            -- Exit terminal mode
-            vim.keymap.set("t", "<esc>", [[<C-\><C-n>]], keymap_opts)
+            -- Exit terminal mode with jk only: Esc must pass through to TUIs
+            -- (Claude Code uses it to interrupt, lazygit/htop/fzf to dismiss)
             vim.keymap.set("t", "jk", [[<C-\><C-n>]], keymap_opts)
 
             -- Window navigation from terminal

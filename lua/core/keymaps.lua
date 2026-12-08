@@ -11,6 +11,10 @@ vim.cmd([[
   cnoreabbrev <expr> # (getcmdtype() == ':' && getcmdline() == '#') ? 'q' : '#'
 ]])
 
+vim.api.nvim_create_user_command("T", function(opts)
+    vim.api.nvim_buf_set_name(0, opts.args)
+end, { nargs = "+", desc = "Rename current buffer (tab title)" })
+
 vim.api.nvim_create_user_command("TabNewHere", function()
     local cwd = vim.fn.expand("%:p") ~= "" and vim.fn.expand("%:p:h") or vim.fn.getcwd()
     vim.cmd("tabnew")
