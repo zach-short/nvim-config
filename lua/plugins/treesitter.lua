@@ -1,6 +1,7 @@
 return {
 	{
 		"nvim-treesitter/nvim-treesitter",
+		branch = "master",
 		build = ":TSUpdate",
 		event = { "BufReadPost", "BufNewFile" },
 		cmd = { "TSUpdateSync", "TSUpdate", "TSInstall" },
@@ -58,6 +59,7 @@ return {
 
 	{
 		"nvim-treesitter/nvim-treesitter-textobjects",
+		branch = "master",
 		event = "VeryLazy",
 		dependencies = "nvim-treesitter/nvim-treesitter",
 		config = function()
